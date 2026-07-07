@@ -1,0 +1,3 @@
+Next:
+- Add refresh endpoint so frontend can renew access token upon expiration and keep user logged in
+- Test if JWT-based authentication is working

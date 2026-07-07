@@ -1,0 +1,41 @@
+=== Progress Log ===
+
+1. Created custom User model (accounts/models.py)
+   - Inherits from AbstractUser
+   - Has all built-in fields: username, password, email, first_name, last_name, etc.
+   - Primary key is auto-generated 'id' field
+
+2. Configured AUTH_USER_MODEL in settings.py
+   - Points to 'accounts.User'
+   - Tells Django to use our custom model instead of built-in auth.User
+
+3. Renamed app from 'auth' to 'accounts'
+   - Avoided conflict with Django's built-in 'django.contrib.auth'
+   - Updated apps.py, settings.py, urls.py accordingly
+
+4. Installed Django REST Framework (DRF)
+   - Added 'rest_framework' to INSTALLED_APPS
+
+5. Created serializers (accounts/serializers.py)
+   - RegisterSerializer: Handles user registration with password hashing
+   - LoginSerializer: Validates credentials using authenticate()
+
+6. Created API views (accounts/views.py)
+   - AuthViewSet with three actions:
+     - register (POST): Creates new user
+     - login (POST): Authenticates and logs in user
+     - logout (POST): Logs out user
+   - Uses DRF ViewSet with router for clean URL routing
+
+7. Set up URL routing
+   - config/urls.py: /api/v1/ includes accounts.urls
+   - accounts/urls.py: DefaultRouter with accounts/ prefix
+   - API endpoints:
+     POST /api/v1/accounts/register/
+     POST /api/v1/accounts/login/
+     POST /api/v1/accounts/logout/
+
+8. Fixed configuration issues
+   - Updated manage.py DJANGO_SETTINGS_MODULE to 'config.settings'
+   - Removed old 'auth' directory to prevent conflicts
+   - Ran makemigrations and migrate successfully
