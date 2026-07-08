@@ -39,3 +39,64 @@
    - Updated manage.py DJANGO_SETTINGS_MODULE to 'config.settings'
    - Removed old 'auth' directory to prevent conflicts
    - Ran makemigrations and migrate successfully
+
+9. Added role field to User model (accounts/models.py)
+   - Added Role choices: USER (default) and ADMIN
+   - Added phone_number field (optional)
+   - Created and applied migration 0002_user_role.py
+
+10. Registered User model with Django admin (accounts/admin.py)
+    - Extended built-in UserAdmin
+    - Exposed role and phone_number fields in the admin panel
+    - Admins can now be promoted via /admin/ UI
+
+11. Exposed role in login/register response (accounts/serializers.py)
+    - Added 'role' to RegisterSerializer fields
+    - Login response now returns role: "user" or role: "admin"
+
+12. Fixed and secured product endpoints (products_app/views.py)
+    - Created IsAdmin permission class (checks role == "admin")
+    - Split into separate views with proper @permission_classes decorators
+    - GET /api/v1/products/ — public (AllowAny)
+    - POST /api/v1/products/create/ — admin only (IsAdmin)
+    - PUT /api/v1/products/<id>/ — admin only (IsAdmin)
+    - DELETE /api/v1/products/<id>/ — admin only (IsAdmin)
+    - Updated products_app/urls.py to match split views
+
+13. Frontend role-based redirect after login (Frontend/src/app/auth/login/page.tsx)
+    - Saves access token, refresh token, and role to localStorage
+    - Redirects to /admin if role === "admin", else /products
+
+14. Admin panel guard (Frontend/src/app/admin/page.tsx)
+    - Checks localStorage role on page load
+    - Redirects non-admins to /products
+
+15. Admin products page (Frontend/src/app/admin/products/page.tsx)
+    - Role guard: non-admins redirected to /products
+    - Full CRUD UI: add, edit, delete products
+    - Sends JWT Bearer token in Authorization header for all write operations
+
+16. Registered token refresh endpoint (config/urls.py)
+    - Added POST /api/v1/token/refresh/ using simplejwt TokenRefreshView
+
+17. Session expiry handling (Frontend)
+    - Created src/lib/fetchWithAuth.ts — shared fetch utility
+      - Attaches Bearer token to every request automatically
+      - On 401 response: clears localStorage and redirects to /auth/login?session=expired
+      - Does not set Content-Type for FormData requests
+    - Updated auth/login/page.tsx to read session=expired query param
+      - Shows "Your session has expired. Please login again." message in yellow
+    - Updated admin/products/page.tsx to use fetchWithAuth for POST, PUT, DELETE
+
+18. Product image support
+    - Backend:
+      - Installed Pillow
+      - Added optional ImageField (upload_to='products/') to Product model
+      - Created and applied migration 0002_product_image.py
+      - Added MEDIA_URL and MEDIA_ROOT to settings.py
+      - Configured media file serving in development via config/urls.py
+      - Updated services.py to handle image file in create and update
+      - Updated views.py to pass request.FILES to services and return full image URL
+    - Frontend:
+      - admin/products/page.tsx — added image file input, sends FormData, shows image thumbnail
+      - products/page.tsx — displays product image in card if available

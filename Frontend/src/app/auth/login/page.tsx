@@ -1,16 +1,24 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [sessionMsg, setSessionMsg] = useState("");
+
+  useEffect(() => {
+    if (searchParams.get("session") === "expired") {
+      setSessionMsg("Your session has expired. Please login again.");
+    }
+  }, [searchParams]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -65,6 +73,9 @@ export default function LoginPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
+        {sessionMsg && (
+          <p className="text-sm text-yellow-600 dark:text-yellow-400">{sessionMsg}</p>
+        )}
         <div>
           <label
             htmlFor="username"

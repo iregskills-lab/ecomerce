@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { fetchWithAuth } from "@/lib/fetchWithAuth";
 
 interface Product {
   id: number;
   name: string;
   price: string;
   description: string;
+  image: string | null;
 }
 
 export default function AdminProductsPage() {
@@ -16,6 +18,7 @@ export default function AdminProductsPage() {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [description, setDescription] = useState("");
+  const [image, setImage] = useState<File | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -27,8 +30,6 @@ export default function AdminProductsPage() {
     }
     fetchProducts();
   }, [router]);
-
-  const getToken = () => localStorage.getItem("access");
 
   const fetchProducts = async () => {
     try {
@@ -44,27 +45,29 @@ export default function AdminProductsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const token = getToken();
-    const body = { name, price, description };
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("price", price);
+    formData.append("description", description);
+    if (image) formData.append("image", image);
 
     if (editingId) {
-      await fetch(`http://127.0.0.1:8000/api/v1/products/${editingId}/`, {
+      await fetchWithAuth(`http://127.0.0.1:8000/api/v1/products/${editingId}/`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(body),
+        body: formData,
       });
       setEditingId(null);
     } else {
-      await fetch("http://127.0.0.1:8000/api/v1/products/", {
+      await fetchWithAuth("http://127.0.0.1:8000/api/v1/products/create/", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(body),
+        body: formData,
       });
     }
 
     setName("");
     setPrice("");
     setDescription("");
+    setImage(null);
     fetchProducts();
   };
 
@@ -73,13 +76,12 @@ export default function AdminProductsPage() {
     setName(product.name);
     setPrice(product.price);
     setDescription(product.description);
+    setImage(null);
   };
 
   const handleDelete = async (id: number) => {
-    const token = getToken();
-    await fetch(`http://127.0.0.1:8000/api/v1/products/${id}/`, {
+    await fetchWithAuth(`http://127.0.0.1:8000/api/v1/products/${id}/`, {
       method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
     });
     fetchProducts();
   };
@@ -89,6 +91,7 @@ export default function AdminProductsPage() {
     setName("");
     setPrice("");
     setDescription("");
+    setImage(null);
   };
 
   if (loading) {
@@ -133,6 +136,12 @@ export default function AdminProductsPage() {
             onChange={(e) => setDescription(e.target.value)}
             className="w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
           />
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => setImage(e.target.files?.[0] || null)}
+            className="w-full text-sm text-zinc-500 dark:text-zinc-400"
+          />
           <div className="flex gap-3">
             <button
               type="submit"
@@ -159,12 +168,21 @@ export default function AdminProductsPage() {
             key={product.id}
             className="flex items-center justify-between rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
           >
-            <div>
-              <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">{product.name}</h3>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">${product.price}</p>
-              {product.description && (
-                <p className="text-sm text-zinc-400 dark:text-zinc-500">{product.description}</p>
+            <div className="flex items-center gap-4">
+              {product.image && (
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="h-16 w-16 rounded-lg object-cover"
+                />
               )}
+              <div>
+                <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">{product.name}</h3>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">${product.price}</p>
+                {product.description && (
+                  <p className="text-sm text-zinc-400 dark:text-zinc-500">{product.description}</p>
+                )}
+              </div>
             </div>
             <div className="flex gap-2">
               <button

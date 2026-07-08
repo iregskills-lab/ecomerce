@@ -1,52 +1,45 @@
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated, BasePermission
 from rest_framework.response import Response
 from rest_framework import status
 from .services import get_all_products, create_product, update_product, delete_product
 
 
-@api_view(["GET", "POST"])
-@permission_classes([AllowAny])
-def product_list(request):
-    if request.method == "GET":
-        products = get_all_products()
-        data = [
-            {
-                "id": p.id,
-                "name": p.name,
-                "price": str(p.price),
-                "description": p.description,
-            }
-            for p in products
-        ]
-        return Response(data)
+class IsAdmin(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.is_authenticated and request.user.role == 'admin'
 
-    if request.method == "POST":
-        product = create_product(request.data)
-        return Response(
-            {
-                "id": product.id,
-                "name": product.name,
-                "price": str(product.price),
-                "description": product.description,
-            },
-            status=status.HTTP_201_CREATED,
-        )
+
+def product_data(product, request):
+    return {
+        "id": product.id,
+        "name": product.name,
+        "price": str(product.price),
+        "description": product.description,
+        "image": request.build_absolute_uri(product.image.url) if product.image else None,
+    }
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def product_list_public(request):
+    products = get_all_products()
+    return Response([product_data(p, request) for p in products])
+
+
+@api_view(["POST"])
+@permission_classes([IsAdmin])
+def product_create(request):
+    product = create_product(request.data, request.FILES)
+    return Response(product_data(product, request), status=status.HTTP_201_CREATED)
 
 
 @api_view(["PUT", "DELETE"])
-@permission_classes([AllowAny])
+@permission_classes([IsAdmin])
 def product_detail(request, product_id):
     if request.method == "PUT":
-        product = update_product(product_id, request.data)
-        return Response(
-            {
-                "id": product.id,
-                "name": product.name,
-                "price": str(product.price),
-                "description": product.description,
-            }
-        )
+        product = update_product(product_id, request.data, request.FILES)
+        return Response(product_data(product, request))
 
     if request.method == "DELETE":
         delete_product(product_id)
