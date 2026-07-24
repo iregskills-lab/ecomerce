@@ -45,7 +45,7 @@ export default function RegisterPage() {
 
       if (!res.ok) {
         const firstError = Object.values(data).flat().find(Boolean);
-        setError(firstError || "Registration failed.");
+        setError(String(firstError ?? "Registration failed."));
         return;
       }
 

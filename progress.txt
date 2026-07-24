@@ -100,3 +100,39 @@
     - Frontend:
       - admin/products/page.tsx — added image file input, sends FormData, shows image thumbnail
       - products/page.tsx — displays product image in card if available
+
+19. Category model + ForeignKey on Product (products_app/models.py)
+    - Created Category model with name, slug, created_at
+    - Changed Product.category from CharField to ForeignKey(Category, null=True, on_delete=SET_NULL)
+    - Migration 0004 safely converts existing category strings into Category model instances
+    - Registered both in admin.py with prepopulated slug + list filters
+
+20. Category backend services (products_app/services.py)
+    - get_all_categories() — list all categories
+    - get_category_by_id() / get_category_by_slug() — lookup helpers
+    - create_category() / update_category() / delete_category() — CRUD
+    - Updated get_all_products() to accept category_slug filter
+    - Updated create_product() / update_product() to handle category FK
+    - Each service function has a comment documenting which view it serves
+
+21. Category API endpoints (products_app/views.py + urls.py)
+    - GET /api/v1/categories/ — public, list all categories
+    - POST /api/v1/categories/create/ — admin, create category
+    - GET/PUT/DELETE /api/v1/categories/<id>/ — admin, retrieve/update/delete
+    - GET /api/v1/products/?category=<slug> — public, filter products by category
+    - Product response now returns category as {id, name, slug} instead of plain string
+
+22. Frontend admin category management (Frontend/src/app/admin/categories/page.tsx)
+    - Full CRUD: add, edit, delete categories via inline form
+    - Table view with name, slug, action buttons (pencil, trash)
+    - Consistent styling with products page (colors, spacing, button styles)
+    - Empty state with icon when no categories exist
+    - Role guard: non-admins redirected
+
+23. Frontend product form now uses category dropdown (admin/products/page.tsx)
+    - Fetches categories list from /api/v1/categories/ on mount
+    - Replaced free-text category input with <select> dropdown of available categories
+    - Sends selected category id in FormData for product create/update
+    - Category filter in list view uses fetched categories instead of extracting from products
+    - ProductCard component updated to render category.name from object format
+    - Public products page type interface updated for API response format

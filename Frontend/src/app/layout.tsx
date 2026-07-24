@@ -7,8 +7,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "E-Commerce Store",
-  description: "Shop the latest products at great prices",
+  title: "NovaCart — E-Commerce Management",
+  description: "Modern eCommerce management system",
 };
 
 export default function RootLayout({
@@ -18,7 +18,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.className} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-zinc-50 dark:bg-zinc-950">{children}</body>
+      <body className="min-h-full bg-white">{children}</body>
     </html>
   );
 }
