@@ -346,6 +346,7 @@ export default function AdminProductsPage() {
                 onView={handleView}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                showActions
               />
             </div>
           ))}

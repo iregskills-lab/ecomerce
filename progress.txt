@@ -136,3 +136,24 @@
     - Category filter in list view uses fetched categories instead of extracting from products
     - ProductCard component updated to render category.name from object format
     - Public products page type interface updated for API response format
+
+24. User-facing products page improved (Frontend/src/app/products/page.tsx + layout.tsx)
+    - Added products/layout.tsx with top navbar (logo, cart icon, sign in/logout)
+    - Added search bar — search by name, SKU, or category name
+    - Added category filter dropdown fetched from /api/v1/categories/
+    - Added sort dropdown (newest, name, price low/high)
+    - Added results count and empty state ("No products found / Try adjusting filters")
+    - Consistent styling with admin side (same brand colors, input styles)
+    - TypeScript compiles with zero errors
+
+25. Order model + OrderItem model (order_managment/models.py)
+    - Order: customer (FK User), status (pending/shipped/delivered/cancelled), total, timestamps
+    - OrderItem: order (FK Order), product (FK Product), quantity, unit_price (frozen at purchase)
+    - unit_price stores snapshot of price at order time, independent of future price changes
+
+26. Order admin API endpoints (order_managment/views.py + urls.py + services.py)
+    - GET /api/v1/orders/admin/ — admin, list all orders with customer, items, product details
+    - GET /api/v1/orders/admin/<id>/ — admin, get single order detail
+    - PUT /api/v1/orders/<id>/status/ — admin, update order status (with validation)
+    - services.py with get_all_orders(), get_order_by_id(), update_order_status()
+    - Each service function has a comment documenting which view it serves

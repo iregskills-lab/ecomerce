@@ -53,7 +53,7 @@ export default function LoginPage() {
       localStorage.setItem("access", data.access);
       localStorage.setItem("refresh", data.refresh);
       localStorage.setItem("role", data.user.role);
-      router.push(data.user.role === "admin" ? "/admin" : "/products");
+      router.push(data.user.role === "admin" ? "/admin" : "/products/dashboard");
     } catch {
       setError("Connection error. Please try again.");
     } finally {

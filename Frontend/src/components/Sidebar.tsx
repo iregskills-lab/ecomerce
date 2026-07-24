@@ -20,7 +20,7 @@ const navItems = [
   { label: "Product Management", href: "/admin/products", icon: Package },
   { label: "Category Management", href: "/admin/categories", icon: Tags },
   { label: "Inventory Management", href: "#", icon: Warehouse },
-  { label: "Order Management", href: "#", icon: ShoppingCart },
+  { label: "Order Management", href: "/admin/orders", icon: ShoppingCart },
   { label: "Customers", href: "#", icon: Users },
   { label: "Reports", href: "#", icon: BarChart3 },
   { label: "Analytics", href: "#", icon: TrendingUp },
