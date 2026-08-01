@@ -25,6 +25,7 @@ class Product(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2)
     sku = models.CharField(max_length=50, blank=True, default="")
     stock_quantity = models.IntegerField(default=0)
+    reorder_level = models.PositiveIntegerField(default=0)
     description = models.TextField(blank=True, default="")
     image = models.ImageField(upload_to='products/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)

@@ -1,0 +1,156 @@
+================================================================================
+APP: products_app
+PATH: Backend/Ecom/products_app/
+================================================================================
+
+BASE URL PREFIX (from config/urls.py):
+  /api/v1/
+
+ALL ENDPOINTS:
+--------------------------------------------------------------------------------
+
+--- PRODUCT ENDPOINTS ---
+
+4. GET /api/v1/products/
+   Name (from urls.py): product-list
+   Permission: AllowAny (public)
+   View: product_list_public()  [views.py:57]
+   Query Params: ?category=<slug> (optional, filters by category slug)
+   Service: get_all_products(category_slug=None)  [services.py:64]
+     Returns: Product queryset with select_related("category")
+     Model: Product  [models.py:16]
+       Fields: id, name, category (FK->Category), price (Decimal),
+               sku, stock_quantity, description, image, created_at
+   Response (200): [ { "id", "name", "category": {id,name,slug},
+                       "price", "sku", "stock_quantity", "description",
+                       "image" (full URL), "created_at" }, ... ]
+
+5. POST /api/v1/products/create/
+   Name (from urls.py): product-create
+   Permission: IsAdmin (authenticated + role=="admin")
+   View: product_create()  [views.py:66]
+   Request Body (multipart/form-data):
+     name (str, required), price (decimal, required),
+     category (int — category id, optional),
+     sku (str, optional), stock_quantity (int, optional),
+     description (str, optional), image (file, optional)
+   Service: create_product(data, files)  [services.py:73]
+     Logic: resolves category by id, constructs Product, saves
+     Model: Product
+   Response (201): { product object (see GET) }
+
+6. PUT /api/v1/products/<int:product_id>/
+   Name (from urls.py): product-detail
+   Permission: IsAdmin
+   View: product_detail()  [views.py:74] — method=PUT branch
+   Service: update_product(product_id, data, files)  [services.py:95]
+     Logic: fetches Product by id, updates fields, saves
+     Model: Product
+   Response (200): { product object }
+
+7. DELETE /api/v1/products/<int:product_id>/
+   Name (from urls.py): product-detail
+   Permission: IsAdmin
+   View: product_detail()  [views.py:74] — method=DELETE branch
+   Service: delete_product(product_id)  [services.py:114]
+     Logic: fetches Product by id, calls .delete()
+     Model: Product
+   Response (204): no content
+
+--- CATEGORY ENDPOINTS ---
+
+8. GET /api/v1/categories/
+   Name (from urls.py): category-list
+   Permission: AllowAny (public)
+   View: category_list_public()  [views.py:92]
+   Service: get_all_categories()  [services.py:10]
+     Returns: Category queryset ordered by name
+     Model: Category  [models.py:4]
+       Fields: id, name, slug, created_at
+   Response (200): [ { "id", "name", "slug", "created_at" }, ... ]
+
+9. POST /api/v1/categories/create/
+   Name (from urls.py): category-create
+   Permission: IsAdmin
+   View: category_create()  [views.py:100]
+   Request Body (JSON):
+     name (str, required), slug (str, optional — auto-generated from name)
+   Service: create_category(data)  [services.py:31]
+     Logic: creates Category with name + slug (slugified if not given)
+     Model: Category
+   Response (201): { category object }
+
+10. GET /api/v1/categories/<int:category_id>/
+    Name (from urls.py): category-detail
+    Permission: IsAdmin
+    View: category_detail()  [views.py:108] — method=GET branch
+    Service: get_category_by_id(category_id)  [services.py:15]
+      Returns: Category or None (404 if not found)
+      Model: Category
+    Response (200): { category object }
+
+11. PUT /api/v1/categories/<int:category_id>/
+    Name (from urls.py): category-detail
+    Permission: IsAdmin
+    View: category_detail()  [views.py:108] — method=PUT branch
+    Request Body (JSON): name (str, optional), slug (str, optional)
+    Service: update_category(category_id, data)  [services.py:40]
+      Logic: fetches Category by id, updates fields, re-slugifies if name
+             changed but slug not provided
+      Model: Category
+    Response (200): { category object }
+
+12. DELETE /api/v1/categories/<int:category_id>/
+    Name (from urls.py): category-detail
+    Permission: IsAdmin
+    View: category_detail()  [views.py:108] — method=DELETE branch
+    Service: delete_category(category_id)  [services.py:53]
+      Logic: fetches Category by id, calls .delete()
+             Products referencing this category get category=NULL
+             (on_delete=SET_NULL)
+      Model: Category
+    Response (204): no content
+
+================================================================================
+MODELS
+================================================================================
+
+Category (products_app/models.py:4)
+  Fields:
+    id (AutoField, PK)
+    name = CharField(max_length=100, unique=True)
+    slug = SlugField(max_length=120, unique=True)
+    created_at = DateTimeField(auto_now_add=True)
+  Meta: verbose_name_plural = "Categories"
+  Relationships: Product.category FK (on_delete=SET_NULL, related_name="products")
+
+Product (products_app/models.py:16)
+  Fields:
+    id (AutoField, PK)
+    name = CharField(max_length=255)
+    category = ForeignKey(Category, null=True, blank=True,
+                          on_delete=SET_NULL, related_name="products")
+    price = DecimalField(max_digits=10, decimal_places=2)
+    sku = CharField(max_length=50, blank=True, default="")
+    stock_quantity = IntegerField(default=0)
+    description = TextField(blank=True, default="")
+    image = ImageField(upload_to='products/', blank=True, null=True)
+    created_at = DateTimeField(auto_now_add=True)
+
+================================================================================
+SERVICES
+================================================================================
+
+Category Services (products_app/services.py):
+  - get_all_categories()       -> QuerySet[Category]    [services.py:10]
+  - get_category_by_id(id)     -> Category | None       [services.py:15]
+  - get_category_by_slug(slug) -> Category | None       [services.py:23]
+  - create_category(data)      -> Category              [services.py:31]
+  - update_category(id, data)  -> Category              [services.py:40]
+  - delete_category(id)        -> None                  [services.py:53]
+
+Product Services (products_app/services.py):
+  - get_all_products(category_slug=None) -> QuerySet[Product]  [services.py:64]
+  - create_product(data, files=None)     -> Product           [services.py:73]
+  - update_product(id, data, files=None) -> Product           [services.py:95]
+  - delete_product(id)                   -> None              [services.py:114]

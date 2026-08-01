@@ -2,6 +2,8 @@ from django.db.models import Prefetch
 from django.db import transaction
 from .models import Order, OrderItem
 from products_app.models import Product
+from inventory_management.services import apply_order_to_stock, restore_order_stock
+from site_settings_app.services import get_site_settings
 
 
 def get_all_orders():
@@ -31,9 +33,18 @@ def get_order_by_id(order_id):
 
 def update_order_status(order_id, new_status):
     """Service: updates the status of an order.
+    Decrements stock on placement (already applied at creation) and restores
+    stock when cancelled. Re-applies stock if moved out of cancelled.
     Used by order_status_update view."""
     order = Order.objects.get(id=order_id)
+    old_status = order.status
     order.status = new_status
+
+    if new_status == Order.Status.CANCELLED:
+        restore_order_stock(order)
+    elif old_status == Order.Status.CANCELLED:
+        apply_order_to_stock(order)
+
     order.save()
     return order
 
@@ -89,5 +100,8 @@ def create_order(user, items_data):
             quantity=quantity,
             unit_price=unit_price,
         )
+
+    if get_site_settings().auto_deduct_stock:
+        apply_order_to_stock(order, user=user)
 
     return order

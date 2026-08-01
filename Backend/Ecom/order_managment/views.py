@@ -84,6 +84,8 @@ def order_status_update(request, order_id):
         order = update_order_status(order_id, new_status)
     except Order.DoesNotExist:
         return Response({"error": "Order not found"}, status=status.HTTP_404_NOT_FOUND)
+    except ValueError as e:
+        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
     return Response(order_data(order))
 
@@ -125,5 +127,7 @@ def order_create(request):
             {"error": "One or more products not found"},
             status=status.HTTP_400_BAD_REQUEST,
         )
+    except ValueError as e:
+        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
     return Response(order_data(order), status=status.HTTP_201_CREATED)

@@ -25,5 +25,11 @@ urlpatterns = [
     path('api/v1/', include('accounts.urls')),
     path('api/v1/', include('products_app.urls')),
     path('api/v1/', include('order_managment.urls')),
+    path('api/v1/', include('inventory_management.urls')),
+    path('api/v1/', include('dashboard_app.urls')),
+    path('api/v1/', include('customers_app.urls')),
+    path('api/v1/', include('reports_app.urls')),
+    path('api/v1/', include('analytics_app.urls')),
+    path('api/v1/', include('site_settings_app.urls')),
     path('api/v1/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

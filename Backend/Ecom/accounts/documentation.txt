@@ -1,0 +1,66 @@
+================================================================================
+APP: accounts
+PATH: Backend/Ecom/accounts/
+================================================================================
+
+BASE URL PREFIX (from config/urls.py):
+  /api/v1/
+
+ALL ENDPOINTS:
+--------------------------------------------------------------------------------
+
+1. POST /api/v1/accounts/register/
+   Name (from urls.py): auth-register
+   Permission: AllowAny (anyone)
+   View: AuthViewSet.register()  [views.py:16]
+   Serializer: RegisterSerializer  [serializers.py:7]
+     Fields: username (required), password (write_only, required),
+             email, first_name, last_name (all optional)
+   Service: None (logic inline in view)
+   Model: User (from settings.AUTH_USER_MODEL)  [models.py:5]
+     Fields: id, username, email, first_name, last_name, password, role
+             (role defaults to "user", phone_number optional)
+   Response (201): { "user": {...}, "access": "<JWT>", "refresh": "<JWT>" }
+
+2. POST /api/v1/accounts/login/
+   Name (from urls.py): auth-login
+   Permission: AllowAny (anyone)
+   View: AuthViewSet.login()  [views.py:28]
+   Serializer: LoginSerializer  [serializers.py:21]
+     Fields: username (required), password (required)
+   Service: None (logic inline in view; uses Django authenticate())
+   Model: User (from settings.AUTH_USER_MODEL)
+   Response (200): { "user": {...}, "access": "<JWT>", "refresh": "<JWT>" }
+
+3. POST /api/v1/token/refresh/
+   Name (from config/urls.py): token_refresh
+   Permission: AllowAny (anyone)
+   View: rest_framework_simplejwt.views.TokenRefreshView (built-in)
+   Request Body: { "refresh": "<refresh_token>" }
+   Response (200): { "access": "<new_access_token>" }
+
+================================================================================
+MODELS
+================================================================================
+
+User (accounts/models.py:5) — extends AbstractUser
+  Fields inherited from AbstractUser:
+    id (AutoField, PK), password, last_login, is_superuser, username,
+    first_name, last_name, email, is_staff, is_active, date_joined
+  Custom fields:
+    role = CharField(max_length=10, choices=["user","admin"], default="user")
+    phone_number = CharField(max_length=15, blank=True, null=True)
+
+================================================================================
+SERIALIZERS
+================================================================================
+
+RegisterSerializer (accounts/serializers.py:7)
+  - ModelSerializer for User
+  - Fields: id, username, email, first_name, last_name, password, role
+  - create() calls User.objects.create_user(**validated_data)
+
+LoginSerializer (accounts/serializers.py:21)
+  - Serializer (not ModelSerializer)
+  - Fields: username, password
+  - validate() calls authenticate(); returns user or raises ValidationError

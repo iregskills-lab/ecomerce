@@ -43,6 +43,12 @@ INSTALLED_APPS = [
     'accounts',
     'products_app',
     'order_managment',
+    'inventory_management',
+    'dashboard_app',
+    'customers_app',
+    'reports_app',
+    'analytics_app',
+    'site_settings_app',
 ]
 
 MIDDLEWARE = [
