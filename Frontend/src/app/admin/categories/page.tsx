@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { Plus, Pencil, Trash2, Tags, X, Check } from "lucide-react";
+import { API_BASE_URL } from "@/lib/api";
 
 interface Category {
   id: number;
@@ -22,7 +23,7 @@ export default function AdminCategoriesPage() {
 
   const fetchCategories = useCallback(async () => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/v1/categories/");
+      const res = await fetch(`${API_BASE_URL}/api/v1/categories/`);
       const data = await res.json();
       setCategories(data);
     } catch {
@@ -47,7 +48,7 @@ export default function AdminCategoriesPage() {
 
     if (editingId) {
       await fetchWithAuth(
-        `http://127.0.0.1:8000/api/v1/categories/${editingId}/`,
+        `${API_BASE_URL}/api/v1/categories/${editingId}/`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -55,7 +56,7 @@ export default function AdminCategoriesPage() {
         }
       );
     } else {
-      await fetchWithAuth("http://127.0.0.1:8000/api/v1/categories/create/", {
+      await fetchWithAuth(`${API_BASE_URL}/api/v1/categories/create/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: name.trim() }),
@@ -75,7 +76,7 @@ export default function AdminCategoriesPage() {
   const handleDelete = async (id: number) => {
     if (!confirm("Delete this category? Products in it will lose their category."))
       return;
-    await fetchWithAuth(`http://127.0.0.1:8000/api/v1/categories/${id}/`, {
+    await fetchWithAuth(`${API_BASE_URL}/api/v1/categories/${id}/`, {
       method: "DELETE",
     });
     fetchCategories();

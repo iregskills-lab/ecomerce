@@ -15,6 +15,7 @@ import {
   Trash2,
   Package,
 } from "lucide-react";
+import { API_BASE_URL } from "@/lib/api";
 
 interface Category {
   id: number;
@@ -56,7 +57,7 @@ export default function AdminProductsPage() {
 
   const fetchProducts = useCallback(async () => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/v1/products/");
+      const res = await fetch(`${API_BASE_URL}/api/v1/products/`);
       const data = await res.json();
       setProducts(data);
     } catch {
@@ -68,7 +69,7 @@ export default function AdminProductsPage() {
 
   const fetchCategories = useCallback(async () => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/v1/categories/");
+      const res = await fetch(`${API_BASE_URL}/api/v1/categories/`);
       const data = await res.json();
       setCategories(data);
     } catch {
@@ -98,13 +99,13 @@ export default function AdminProductsPage() {
     if (image) formData.append("image", image);
 
     if (editingId) {
-      await fetchWithAuth(`http://127.0.0.1:8000/api/v1/products/${editingId}/`, {
+      await fetchWithAuth(`${API_BASE_URL}/api/v1/products/${editingId}/`, {
         method: "PUT",
         body: formData,
       });
       setEditingId(null);
     } else {
-      await fetchWithAuth("http://127.0.0.1:8000/api/v1/products/create/", {
+      await fetchWithAuth(`${API_BASE_URL}/api/v1/products/create/`, {
         method: "POST",
         body: formData,
       });
@@ -129,7 +130,7 @@ export default function AdminProductsPage() {
   };
 
   const handleDelete = async (id: number) => {
-    await fetchWithAuth(`http://127.0.0.1:8000/api/v1/products/${id}/`, {
+    await fetchWithAuth(`${API_BASE_URL}/api/v1/products/${id}/`, {
       method: "DELETE",
     });
     fetchProducts();

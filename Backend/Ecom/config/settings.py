@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'reports_app',
     'analytics_app',
     'site_settings_app',
+    'messaging_app',
 ]
 
 MIDDLEWARE = [

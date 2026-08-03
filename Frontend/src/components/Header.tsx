@@ -75,7 +75,10 @@ export default function Header({ onMenuClick }: HeaderProps) {
         <button className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-primary-600">
           <Bell size={20} />
         </button>
-        <button className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-primary-600">
+        <button
+          onClick={() => router.push("/admin/messages")}
+          className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-primary-600"
+        >
           <MessageCircle size={20} />
         </button>
 

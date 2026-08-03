@@ -5,7 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
-import { Package, Minus, Plus, ArrowLeft, ShoppingCart, User } from "lucide-react";
+import { Package, Minus, Plus, ArrowLeft, ShoppingCart, User, MessageCircle, X } from "lucide-react";
+import { API_BASE_URL } from "@/lib/api";
 
 interface Product {
   id: number;
@@ -29,10 +30,14 @@ export default function ProductDetailPage() {
   const [orderSuccess, setOrderSuccess] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [askOpen, setAskOpen] = useState(false);
+  const [askText, setAskText] = useState("");
+  const [asking, setAsking] = useState(false);
+  const [askError, setAskError] = useState("");
 
   useEffect(() => {
     setIsLoggedIn(!!localStorage.getItem("access"));
-    fetch(`http://127.0.0.1:8000/api/v1/products/`)
+    fetch(`${API_BASE_URL}/api/v1/products/`)
       .then((r) => r.json())
       .then((data: Product[]) => {
         const p = data.find((x) => x.id === Number(id));
@@ -47,7 +52,7 @@ export default function ProductDetailPage() {
     setOrdering(true);
     try {
       const res = await fetchWithAuth(
-        "http://127.0.0.1:8000/api/v1/orders/create/",
+        `${API_BASE_URL}/api/v1/orders/create/`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -68,6 +73,40 @@ export default function ProductDetailPage() {
     } finally {
       setOrdering(false);
     }
+  };
+
+  const handleAsk = async () => {
+    setAskError("");
+    setAsking(true);
+    try {
+      const res = await fetchWithAuth(
+        `${API_BASE_URL}/api/v1/messaging/start/`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ product_id: Number(id), message: askText }),
+        }
+      );
+      if (!res.ok) {
+        const err = await res.json();
+        setAskError(err.error || "Failed to start conversation");
+        return;
+      }
+      const data = await res.json();
+      setAskOpen(false);
+      setAskText("");
+      router.push(`/products/messages/${data.id}`);
+    } catch {
+      setAskError("Failed to send. Are you logged in?");
+    } finally {
+      setAsking(false);
+    }
+  };
+
+  const openAsk = () => {
+    setAskError("");
+    setAskOpen(true);
+    setTimeout(() => document.getElementById("ask-input")?.focus(), 50);
   };
 
   if (loading) {
@@ -226,6 +265,23 @@ export default function ProductDetailPage() {
               >
                 {ordering ? "Placing Order..." : "Place Order"}
               </button>
+
+              <div className="mt-3 flex items-center gap-2">
+                <button
+                  onClick={openAsk}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 px-6 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700"
+                >
+                  <MessageCircle size={16} />
+                  Ask about this product
+                </button>
+                <Link
+                  href="/products/messages"
+                  className="shrink-0 rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-50"
+                  title="My Messages"
+                >
+                  <MessageCircle size={16} className="mx-auto" />
+                </Link>
+              </div>
             </div>
           ) : (
             <div className="mt-8 rounded-xl border border-gray-200 bg-gray-50 p-6 shadow-sm text-center">
@@ -254,6 +310,52 @@ export default function ProductDetailPage() {
           )}
         </div>
       </div>
+
+      {askOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Ask about this product
+              </h3>
+              <button
+                onClick={() => setAskOpen(false)}
+                className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p className="mt-1 text-sm text-gray-500">
+              Ask <span className="font-medium text-gray-700">{product.name}</span>{" "}
+              — a conversation with store support will open.
+            </p>
+            <textarea
+              id="ask-input"
+              value={askText}
+              onChange={(e) => setAskText(e.target.value)}
+              rows={4}
+              placeholder="e.g. Do you have this in a larger size?"
+              className="mt-4 w-full rounded-xl border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
+            />
+            {askError && <p className="mt-2 text-xs text-red-600">{askError}</p>}
+            <div className="mt-5 flex justify-end gap-3">
+              <button
+                onClick={() => setAskOpen(false)}
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleAsk}
+                disabled={asking || !askText.trim()}
+                className="rounded-lg bg-primary-500 px-5 py-2 text-sm font-semibold text-white transition-all hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {asking ? "Starting..." : "Start Conversation"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -6,13 +6,19 @@ User = get_user_model()
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
-    email = serializers.EmailField(required=False)
+    email = serializers.EmailField(required=True)
+    phone_number = serializers.CharField(required=True)
     first_name = serializers.CharField(required=False)
     last_name = serializers.CharField(required=False)
 
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'first_name', 'last_name', 'password', 'role')
+        fields = ('id', 'username', 'email', 'phone_number', 'first_name', 'last_name', 'password', 'role')
+
+    def validate_phone_number(self, value):
+        if not value or not value.strip():
+            raise serializers.ValidationError("Phone number is required.")
+        return value.strip()
 
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)

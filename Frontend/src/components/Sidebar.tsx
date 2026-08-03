@@ -12,6 +12,7 @@ import {
   BarChart3,
   TrendingUp,
   Settings,
+  MessageCircle,
   X,
 } from "lucide-react";
 
@@ -19,12 +20,13 @@ const navItems = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Product Management", href: "/admin/products", icon: Package },
   { label: "Category Management", href: "/admin/categories", icon: Tags },
-  { label: "Inventory Management", href: "#", icon: Warehouse },
+  { label: "Inventory Management", href: "/admin/inventory", icon: Warehouse },
   { label: "Order Management", href: "/admin/orders", icon: ShoppingCart },
-  { label: "Customers", href: "#", icon: Users },
-  { label: "Reports", href: "#", icon: BarChart3 },
-  { label: "Analytics", href: "#", icon: TrendingUp },
-  { label: "Settings", href: "#", icon: Settings },
+  { label: "Customers", href: "/admin/customers", icon: Users },
+  { label: "Reports", href: "/admin/reports", icon: BarChart3 },
+  { label: "Analytics", href: "/admin/analytics", icon: TrendingUp },
+  { label: "Messages", href: "/admin/messages", icon: MessageCircle },
+  { label: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
 interface SidebarProps {

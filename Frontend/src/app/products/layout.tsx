@@ -3,7 +3,7 @@
 import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, User, LogOut, ShoppingCart, Package, ChevronDown } from "lucide-react";
+import { Search, User, LogOut, ShoppingCart, Package, MessageCircle, ChevronDown } from "lucide-react";
 
 export default function ProductsLayout({
   children,
@@ -110,6 +110,14 @@ export default function ProductsLayout({
                     >
                       <ShoppingCart size={16} />
                       My Orders
+                    </Link>
+                    <Link
+                      href="/products/messages"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-50"
+                    >
+                      <MessageCircle size={16} />
+                      My Messages
                     </Link>
                     <hr className="my-1 border-gray-100" />
                     <button

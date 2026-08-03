@@ -10,6 +10,7 @@ import {
   ChevronUp,
   Package,
 } from "lucide-react";
+import { API_BASE_URL } from "@/lib/api";
 
 interface OrderItem {
   id: number;
@@ -44,7 +45,7 @@ export default function AdminOrdersPage() {
 
   const fetchOrders = useCallback(async () => {
     try {
-      const res = await fetchWithAuth("http://127.0.0.1:8000/api/v1/orders/admin/");
+      const res = await fetchWithAuth(`${API_BASE_URL}/api/v1/orders/admin/`);
       const data = await res.json();
       setOrders(data);
     } catch {
@@ -67,7 +68,7 @@ export default function AdminOrdersPage() {
     setUpdatingId(orderId);
     try {
       await fetchWithAuth(
-        `http://127.0.0.1:8000/api/v1/orders/${orderId}/status/`,
+        `${API_BASE_URL}/api/v1/orders/${orderId}/status/`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },

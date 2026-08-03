@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { ShoppingCart, Package, ChevronDown, ChevronUp } from "lucide-react";
+import { API_BASE_URL } from "@/lib/api";
 
 interface OrderItem {
   id: number;
@@ -36,7 +37,7 @@ export default function UserOrdersPage() {
 
   const fetchOrders = useCallback(async () => {
     try {
-      const res = await fetchWithAuth("http://127.0.0.1:8000/api/v1/orders/");
+      const res = await fetchWithAuth(`${API_BASE_URL}/api/v1/orders/`);
       const data = await res.json();
       setOrders(data);
     } catch {
